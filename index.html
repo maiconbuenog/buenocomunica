@@ -400,6 +400,22 @@
   .pj-chip,.pj-cell,.pj-list-item{-webkit-tap-highlight-color:transparent;}
   .pj-link-anchor{display:block;margin-top:7px;font-size:13.5px;font-weight:600;color:var(--yellow-deep);text-decoration:underline;word-break:break-all;overflow-wrap:anywhere;}
   .pj-link-anchor:hover{color:var(--ink);}
+  /* Importação do planejamento – mantém o padrão visual do portal */
+  .pj-import-box{max-width:620px;max-height:90vh;overflow-y:auto;}
+  .pj-import-box h3{font:700 21px 'Raleway',sans-serif;margin:0 0 10px;color:var(--ink);}
+  .pj-import-box label{display:block;font:700 12px 'Raleway',sans-serif;margin:13px 0 6px;color:var(--ink);}
+  .pj-import-box input[type=file],.pj-import-box select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:white;font:13px 'Raleway',sans-serif;color:var(--ink);}
+  .pj-import-box .pj-dialog-message{margin:12px 0;font-size:13px;}
+  .pj-import-error{color:#a32d2d!important;}
+  .pj-import-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0;}
+  .pj-import-counts>div{background:white;border:1px solid var(--line);border-radius:9px;padding:9px 4px;text-align:center;min-width:0;}
+  .pj-import-counts b{display:block;font-size:21px;color:var(--ink);}
+  .pj-import-counts span{font-size:11px;color:var(--ink-soft);overflow-wrap:anywhere;}
+  .pj-import-list{max-height:200px;overflow:auto;list-style:none;padding:0;margin:0 0 12px;}
+  .pj-import-list li{border-top:1px solid var(--line);padding:9px 4px;font-size:13px;overflow-wrap:anywhere;}
+  .pj-import-list li span{display:block;color:var(--ink-soft);font-size:12px;margin-top:3px;}
+  .pj-import-box button:disabled{opacity:.45;cursor:not-allowed;}
+  @media(max-width:480px){.pj-import-box{padding:15px;max-height:88vh;}.pj-import-counts{grid-template-columns:repeat(2,minmax(0,1fr));}.pj-import-list{max-height:160px;}}
 </style>
 </head>
 <body>
@@ -586,6 +602,27 @@
     </div>
   </div>
 
+  <div class="pj-dialog-overlay" id="pjImportOverlay" role="dialog" aria-modal="true" aria-labelledby="pjImportHeading">
+    <div class="pj-dialog-box pj-import-box">
+      <h3 id="pjImportHeading">Importar planejamento</h3>
+      <p class="pj-dialog-message">Cliente selecionado: <b id="pjImportClient"></b></p>
+      <label for="pjImportFile">Arquivo JSON</label>
+      <input type="file" id="pjImportFile" accept=".json,application/json">
+      <label for="pjImportMode">Modo de importação</label>
+      <select id="pjImportMode">
+        <option value="merge">Atualizar datas e acrescentar novos (recomendado)</option>
+        <option value="new">Somente acrescentar novos</option>
+      </select>
+      <p class="pj-dialog-message">Cards correspondentes são identificados pelo título, formato e data. Apenas remanejamentos inequívocos podem alterar datas. Textos, status, imagens e aprovações existentes são preservados. Cards publicados não são remanejados.</p>
+      <p class="pj-dialog-message" id="pjImportMessage" role="status" aria-live="polite"></p>
+      <div id="pjImportPreview" hidden></div>
+      <div class="pj-dialog-actions">
+        <button type="button" class="pj-dialog-btn-secondary" id="pjImportCancel">Cancelar</button>
+        <button type="button" class="pj-dialog-btn-primary" id="pjImportConfirm" disabled>Confirmar importação</button>
+      </div>
+    </div>
+  </div>
+
   <div class="pj-dialog-overlay" id="pjDialogOverlay">
     <div class="pj-dialog-box">
       <p class="pj-dialog-message" id="pjDialogMessage"></p>
@@ -608,7 +645,7 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, deleteField } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, getDocsFromServer, addDoc, updateDoc, deleteField, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: "AIzaSyAHOiiNxD8b0ZMg30Jt1MiY7c1t2hiL3Ac",
@@ -624,7 +661,7 @@ const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 setPersistence(auth, browserLocalPersistence);
 
-window._fb = { db, doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, deleteField };
+window._fb = { db, doc, getDoc, setDoc, deleteDoc, collection, getDocs, getDocsFromServer, addDoc, updateDoc, deleteField, writeBatch, isSignedIn:()=>!!auth.currentUser };
 
 const REVIEW_MODE = new URLSearchParams(location.search).get('modo') === 'revisao';
 
@@ -951,6 +988,11 @@ function pjRenderLinkRow(){
     pjDialogShowLink('Link de revisão de ' + w.name + ':', url);
   });
   el.appendChild(label); el.appendChild(btn);
+  if(pjImportAuthorized()){
+    const imp=document.createElement('button');
+    imp.id='pjImportOpenBtn'; imp.type='button'; imp.textContent='Importar JSON';
+    imp.addEventListener('click',pjImportOpen); el.appendChild(imp);
+  }
 }
 
 async function pjAddWorkspace(){
@@ -1476,6 +1518,284 @@ function pjSetupRteToolbars(){
   });
 }
 
+// ── IMPORTAÇÃO SEGURA DE PLANEJAMENTO JSON ─────────────────────────────
+// O arquivo exportado não contém IDs, imagens ou histórico de revisão.
+// Correspondências atualizam apenas a data no documento original; sem exclusões.
+const PJ_IMPORT_MAX_CARDS = 400;
+const PJ_IMPORT_MAX_BYTES = 1024 * 1024;
+let pjImportWorkspace = null;
+let pjImportRows = null;
+let pjImportPlanState = null;
+let pjImportBusy = false;
+let pjImportReadToken = 0;
+function pjImportEl(id){ return document.getElementById(id); }
+function pjImportAuthorized(){ return !PJ_REVIEW_MODE && window._fb && window._fb.isSignedIn(); }
+function pjImportTitleKey(title){
+  return String(title || '').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
+}
+function pjImportKey(p){ return JSON.stringify([pjImportTitleKey(p.title),p.type]); }
+function pjImportExactKey(p){ return JSON.stringify([pjImportKey(p),p.date]); }
+function pjImportDateValid(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00Z');
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === s;
+}
+function pjImportValidate(raw){
+  if(!Array.isArray(raw) || !raw.length) throw new Error('O JSON precisa conter uma lista não vazia de cards.');
+  if(raw.length > PJ_IMPORT_MAX_CARDS) throw new Error('Limite de 400 cards por importação. Divida o arquivo.');
+  const keys = new Set();
+  return raw.map((row,i)=>{
+    const n = 'Card ' + (i+1) + ': ';
+    if(!row || typeof row !== 'object' || Array.isArray(row)) throw new Error(n+'objeto inválido.');
+    const get = (field,required=false)=>{
+      const val = row[field];
+      if(val == null && !required) return '';
+      if(typeof val !== 'string') throw new Error(n+'campo "'+field+'" precisa ser texto.');
+      if(required && !val.trim()) throw new Error(n+'campo "'+field+'" obrigatório.');
+      return val;
+    };
+    const title = get('titulo',true).trim(), date = get('data',true).trim(), type = get('formato',true).trim().toLowerCase();
+    if(title.length > 500) throw new Error(n+'título muito longo (máximo de 500 caracteres).');
+    if(!pjImportDateValid(date)) throw new Error(n+'data inválida. Use AAAA-MM-DD.');
+    if(!PJ_TYPES.some(t=>t.id===type)) throw new Error(n+'formato desconhecido. Use feed, stories, reels ou carrossel.');
+    const status = get('status').trim();
+    if(status && !['Ideia','Rascunho','Aprovado','Agendado','Publicado'].includes(status)) throw new Error(n+'status desconhecido.');
+    const link = get('referencia').trim();
+    if(link){
+      let parsed;
+      try{ parsed = new URL(link); }catch(e){ throw new Error(n+'referência deve ser um link válido.'); }
+      if(!['http:','https:'].includes(parsed.protocol)) throw new Error(n+'referência deve começar com http:// ou https://.');
+    }
+    const card = {
+      title,date,type,status,briefHtml:pjEscapeHtml(get('briefing')),
+      captionHtml:pjEscapeHtml(get('legenda')),link,
+      commentHtml:pjEscapeHtml(get('comentarios')),images:[],image:''
+    };
+    if(new TextEncoder().encode(JSON.stringify(card)).length > 750000) throw new Error(n+'conteúdo muito grande.');
+    const key = pjImportExactKey(card);
+    if(keys.has(key)) throw new Error(n+'há outro card com o mesmo título, formato e data no arquivo.');
+    keys.add(key);
+    return card;
+  });
+}
+function pjImportBuildPlan(rows,existing,mode){
+  const plan = {add:[],move:[],keep:[],conflict:[]};
+  const groups = new Map(), dbGroups = new Map();
+  for(const row of rows){
+    const key = pjImportKey(row);
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(row);
+  }
+  for(const p of existing){
+    const key = pjImportKey(p);
+    if(!dbGroups.has(key)) dbGroups.set(key,[]);
+    dbGroups.get(key).push(p);
+  }
+  // Primeiro identifica datas iguais; depois admite remanejamento apenas
+  // quando existe exatamente uma correspondência e um card remanescente.
+  for(const [key, incoming] of groups){
+    const known = dbGroups.get(key) || [];
+    const used = new Set(), remaining = [];
+    for(const row of incoming){
+      const exact = known.filter(p=>p.date===row.date);
+      if(exact.length > 1){
+        plan.conflict.push({row,reason:'Mais de um card existente com o mesmo título, formato e data.'});
+        exact.forEach(p=>used.add(p.id));
+      } else if(exact.length === 1){
+        used.add(exact[0].id);
+        plan.keep.push({row,existing:exact[0],reason:'Já existe'});
+      } else remaining.push(row);
+    }
+    const unmatched = known.filter(p=>!used.has(p.id));
+    if(!unmatched.length){
+      remaining.forEach(row=>plan.add.push(row));
+    } else if(remaining.length===1 && unmatched.length===1){
+      const row=remaining[0], p=unmatched[0];
+      // Nunca reagendar automaticamente conteúdo já publicado.
+      if(mode==='new' || p.status==='Publicado'){
+        plan.keep.push({row,existing:p,reason:p.status==='Publicado'?'Publicado — data mantida':'Data existente mantida'});
+      } else {
+        plan.move.push({row,existing:p});
+      }
+    } else if(remaining.length){
+      remaining.forEach(row=>plan.conflict.push({row,reason:'Correspondência ambígua: há cards com o mesmo título e formato em datas diferentes.'}));
+    }
+  }
+  return plan;
+}
+function pjImportSignature(plan){
+  return JSON.stringify({
+    add:plan.add.map(pjImportExactKey),
+    move:plan.move.map(x=>[x.existing.id,x.existing.date,pjImportExactKey(x.row)]),
+    keep:plan.keep.map(x=>[x.existing.id,x.existing.date,pjImportExactKey(x.row),x.reason]),
+    conflict:plan.conflict.map(x=>[pjImportExactKey(x.row),x.reason])
+  });
+}
+function pjImportFormatDate(d){ return String(d||'').split('-').reverse().join('/'); }
+function pjImportSetBusy(busy){
+  pjImportBusy=busy;
+  pjImportEl('pjImportFile').disabled=busy;
+  pjImportEl('pjImportMode').disabled=busy;
+  pjImportEl('pjImportCancel').disabled=busy;
+  pjImportEl('pjImportConfirm').disabled=busy || !pjImportPlanState || !!pjImportPlanState.plan.conflict.length || !(pjImportPlanState.plan.add.length+pjImportPlanState.plan.move.length);
+}
+function pjImportMessage(msg,error=false){
+  const el = pjImportEl('pjImportMessage');
+  el.textContent = msg;
+  el.classList.toggle('pj-import-error',error);
+}
+function pjImportOpen(){
+  if(!pjImportAuthorized() || pjImportBusy) return;
+  const ws = pjWorkspaces.find(w=>w.id===pjActiveWorkspaceId);
+  if(!ws){ pjToast('Selecione um cliente.'); return; }
+  pjImportWorkspace={id:ws.id,name:ws.name};
+  pjImportRows=null; pjImportPlanState=null; ++pjImportReadToken;
+  pjImportEl('pjImportClient').textContent=ws.name;
+  pjImportEl('pjImportFile').value='';
+  pjImportEl('pjImportMode').value='merge';
+  pjImportEl('pjImportPreview').replaceChildren();
+  pjImportEl('pjImportPreview').hidden=true;
+  pjImportMessage('Escolha o JSON do planejamento.');
+  pjImportSetBusy(false);
+  pjImportEl('pjImportOverlay').classList.add('show');
+  pjImportEl('pjImportFile').focus();
+}
+function pjImportClose(){
+  if(pjImportBusy) return;
+  ++pjImportReadToken;
+  pjImportWorkspace=null; pjImportRows=null; pjImportPlanState=null;
+  pjImportEl('pjImportOverlay').classList.remove('show');
+  const btn=pjImportEl('pjImportOpenBtn');
+  if(btn) btn.focus();
+}
+async function pjImportFetch(wsId){
+  const snap = await window._fb.getDocsFromServer(pjPostsCollection(wsId));
+  return snap.docs.map(d=>({...d.data(),id:d.id}));
+}
+function pjImportRenderPlan(plan){
+  const el=pjImportEl('pjImportPreview'); el.replaceChildren(); el.hidden=false;
+  const counts=document.createElement('div'); counts.className='pj-import-counts';
+  for(const [name,n] of [['Novos',plan.add.length],['Remanejados',plan.move.length],['Mantidos',plan.keep.length],['Conflitos',plan.conflict.length]]){
+    const cell=document.createElement('div'); const b=document.createElement('b'); b.textContent=String(n);
+    const label=document.createElement('span'); label.textContent=name; cell.append(b,label); counts.append(cell);
+  }
+  el.append(counts);
+  const list=document.createElement('ul'); list.className='pj-import-list';
+  const item=(title,description)=>{
+    const li=document.createElement('li'), name=document.createElement('b'), detail=document.createElement('span');
+    name.textContent=title; detail.textContent=description; li.append(name,detail); list.append(li);
+  };
+  plan.conflict.forEach(x=>item(x.row.title,'Conflito — '+x.reason));
+  plan.move.forEach(x=>item(x.row.title,'Remanejar: '+pjImportFormatDate(x.existing.date)+' → '+pjImportFormatDate(x.row.date)));
+  plan.add.forEach(x=>item(x.title,'Novo: '+pjImportFormatDate(x.date)+' · '+pjTypeOf(x.type).label));
+  plan.keep.filter(x=>x.row.date!==x.existing.date).forEach(x=>item(x.row.title,x.reason+': '+pjImportFormatDate(x.existing.date)));
+  if(list.children.length) el.append(list);
+  if(plan.conflict.length) pjImportMessage('Resolva os conflitos no planejamento ou no JSON e selecione o arquivo novamente. Nada foi salvo.',true);
+  else if(!plan.add.length && !plan.move.length) pjImportMessage('Nenhuma alteração necessária. Nenhum card será duplicado.');
+  else pjImportMessage('Confira os cards abaixo e confirme. Nenhum card existente será excluído.');
+}
+async function pjImportRefreshPreview(){
+  if(!pjImportRows || !pjImportWorkspace || !pjImportAuthorized()) return;
+  const token=++pjImportReadToken, wsId=pjImportWorkspace.id;
+  const mode=pjImportEl('pjImportMode').value;
+  pjImportPlanState=null; pjImportSetBusy(true);
+  pjImportEl('pjImportPreview').hidden=true; pjImportMessage('Conferindo os cards já salvos neste cliente…');
+  try{
+    const existing=await pjImportFetch(wsId);
+    if(token!==pjImportReadToken) return;
+    const plan=pjImportBuildPlan(pjImportRows,existing,mode);
+    pjImportPlanState={plan,mode};
+    pjImportRenderPlan(plan);
+  }catch(err){
+    if(token===pjImportReadToken) pjImportMessage('Não consegui conferir o planejamento no Firebase. Verifique a conexão e tente novamente. Nenhum card foi salvo.',true);
+  }finally{
+    if(token===pjImportReadToken) pjImportSetBusy(false);
+  }
+}
+async function pjImportReadFile(){
+  if(!pjImportWorkspace || !pjImportAuthorized()) return;
+  const file=pjImportEl('pjImportFile').files[0];
+  pjImportPlanState=null; pjImportRows=null; pjImportEl('pjImportPreview').hidden=true; pjImportSetBusy(false);
+  if(!file){ pjImportMessage('Escolha o JSON do planejamento.'); return; }
+  pjImportSetBusy(true);
+  try{
+    if(file.size>PJ_IMPORT_MAX_BYTES) throw new Error('O arquivo é maior que 1 MB. Divida-o em arquivos menores.');
+    let raw;
+    try{ raw=JSON.parse((await file.text()).replace(/^\uFEFF/,'')); }catch(e){ throw new Error('JSON inválido. Confira o arquivo selecionado.'); }
+    pjImportRows=pjImportValidate(raw);
+    await pjImportRefreshPreview();
+  }catch(err){
+    pjImportPlanState=null; pjImportRows=null;
+    pjImportMessage(err.message || 'Não foi possível ler o arquivo.',true);
+    pjImportSetBusy(false);
+  }
+}
+async function pjImportCommit(){
+  if(pjImportBusy || !pjImportAuthorized() || !pjImportWorkspace || !pjImportPlanState) return;
+  const ws={...pjImportWorkspace}, previous=pjImportPlanState, rows=pjImportRows;
+  if(previous.plan.conflict.length || !(previous.plan.add.length+previous.plan.move.length)) return;
+  pjImportSetBusy(true);
+  let written=false;
+  try{
+    if(pjActiveWorkspaceId!==ws.id) throw new Error('O cliente selecionado mudou. Feche a janela e comece de novo.');
+    pjImportMessage('Verificando se o planejamento mudou desde a prévia…');
+    const existing=await pjImportFetch(ws.id);
+    // Reavalia contra o servidor imediatamente antes de qualquer escrita.
+    const plan=pjImportBuildPlan(rows,existing,previous.mode);
+    if(pjImportSignature(plan)!==pjImportSignature(previous.plan)){
+      pjImportPlanState={plan,mode:previous.mode};
+      pjImportRenderPlan(plan);
+      pjImportMessage('O planejamento mudou desde a prévia. Confira novamente antes de confirmar.',true);
+      return;
+    }
+    if(!pjImportAuthorized()) throw new Error('Faça login novamente antes de importar.');
+    const batch=window._fb.writeBatch(window._fb.db);
+    plan.move.forEach(x=>batch.update(window._fb.doc(window._fb.db,'calendarWorkspaces',ws.id,'posts',x.existing.id),{date:x.row.date}));
+    plan.add.forEach(card=>batch.set(window._fb.doc(pjPostsCollection(ws.id)),card));
+    pjImportMessage('Salvando o planejamento…');
+    await batch.commit();
+    written=true;
+    // Atualiza a interface sem perder os dados já carregados, mesmo se uma
+    // nova leitura falhar após o commit bem-sucedido.
+    try{ pjPostsByWorkspace[ws.id]=await pjImportFetch(ws.id); }
+    catch(err){
+      pjPostsByWorkspace[ws.id]=existing.map(p=>{
+        const move=plan.move.find(x=>x.existing.id===p.id);
+        return move?{...p,date:move.row.date}:p;
+      });
+      // Não inventar IDs; solicitar recarregamento para mostrar novos cards.
+      pjImportPlanState=null;
+      pjImportEl('pjImportPreview').hidden=true;
+      pjImportMessage('Importação salva no Firebase. Recarregue a página para visualizar os novos cards.',false);
+      if(pjActiveWorkspaceId===ws.id) pjRenderCalendar();
+      return;
+    }
+    if(pjActiveWorkspaceId===ws.id){
+      const targets=[...plan.add,...plan.move.map(x=>x.row)].map(x=>x.date).sort();
+      // Mostra o mês com mais alterações (jan/2027 no arquivo da Agra).
+      const counts=new Map();
+      targets.forEach(d=>counts.set(d.slice(0,7),(counts.get(d.slice(0,7))||0)+1));
+      const month=[...counts.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0];
+      if(month){const [y,m]=month.split('-').map(Number); pjViewDate=new Date(y,m-1,1);}
+      pjFilterType=''; pjFilterStatus=''; pjRenderCalendar();
+    }
+    pjImportPlanState=null;
+    pjImportSetBusy(false);
+    pjImportClose();
+    pjToast('Importação concluída: '+plan.add.length+' novos, '+plan.move.length+' remanejados.');
+  }catch(err){
+    if(written){
+      pjImportPlanState=null;
+      pjImportMessage('Dados salvos. Recarregue a página para visualizar o planejamento.',false);
+    }else{
+      // Um erro de rede pode tornar o resultado incerto: exigir nova prévia.
+      pjImportPlanState=null;
+      pjImportMessage('Não foi possível confirmar a importação'+(err?.code?' ('+err.code+')':'')+'. Confira a conexão e selecione o arquivo novamente antes de tentar. O lote não é aplicado parcialmente.',true);
+      pjImportEl('pjImportFile').value='';
+    }
+  }finally{ pjImportSetBusy(false); }
+}
+
 // ── INIT ──────────────────────────────────────────────────────────────
 window.initPlanejamento = async function(){
   if(pjInitialized) return;
@@ -1497,6 +1817,13 @@ window.initPlanejamento = async function(){
   }
   pjRenderWorkspaceTabs(); pjRenderLinkRow(); pjRenderCalendar();
   pjSetupRteToolbars();
+  if(!PJ_REVIEW_MODE){
+    pjImportEl('pjImportFile').addEventListener('change',pjImportReadFile);
+    pjImportEl('pjImportMode').addEventListener('change',pjImportRefreshPreview);
+    pjImportEl('pjImportCancel').addEventListener('click',pjImportClose);
+    pjImportEl('pjImportConfirm').addEventListener('click',pjImportCommit);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape' && pjImportEl('pjImportOverlay').classList.contains('show')) pjImportClose();});
+  }
 
   document.getElementById('pjPrevBtn').addEventListener('click', ()=>{ pjViewDate = new Date(pjViewDate.getFullYear(), pjViewDate.getMonth()-1, 1); pjRenderCalendar(); });
   document.getElementById('pjNextBtn').addEventListener('click', ()=>{ pjViewDate = new Date(pjViewDate.getFullYear(), pjViewDate.getMonth()+1, 1); pjRenderCalendar(); });
