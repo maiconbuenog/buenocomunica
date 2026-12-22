@@ -600,6 +600,35 @@
   @media(prefers-reduced-motion:reduce){
     .pj-cell,.pj-list-item,.pj-chip{transition:none;}
   }
+  /* Responsável pela produção — independente do formato e da situação. */
+  :root{--pj-influencer:#C65B93;--pj-influencer-soft:#FCE8F2;--pj-influencer-ink:#8C245F;}
+  .pj-owner-scope[hidden],#pjOwnerField[hidden]{display:none!important;}
+  .pj-owner-scope{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 12px;}
+  .pj-owner-scope .pj-filter-label{margin:0;font-size:11px;letter-spacing:.04em;}
+  .pj-owner-scope .pj-seg{flex:0 1 auto;max-width:100%;border-radius:12px;gap:3px;}
+  .pj-owner-scope .pj-seg button{font-size:13px;padding:8px 15px;min-height:36px;border-radius:9px;white-space:normal;line-height:1.25;}
+  .pj-owner-scope .pj-seg button[data-owner="influencer"].active{background:var(--pj-influencer-soft);color:var(--pj-influencer-ink);box-shadow:0 0 0 1px var(--pj-influencer);}
+  .pj-owner-scope button:focus-visible,#pjOwnerSelect:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+  .pj-chip.pj-influencer-card{background:var(--pj-influencer-soft)!important;border-left-color:var(--pj-influencer);}
+  .pj-list-item.pj-influencer-card{background:var(--pj-influencer-soft);border-left-color:var(--pj-influencer);}
+  .pj-list-item.pj-influencer-card:hover{background:#F9DCEB;}
+  .pj-owner-badge{display:inline-flex;align-items:center;gap:4px;max-width:100%;width:max-content;border-radius:5px;padding:3px 6px;font-weight:750;font-size:10px;line-height:1.25;color:var(--pj-influencer-ink);background:#F7D3E6;border:1px solid #E8A9CA;letter-spacing:.015em;overflow-wrap:anywhere;}
+  .pj-legend .pj-owner-legend-dot{background:var(--pj-influencer);width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .pj-card-status-label{display:flex;align-items:flex-start;gap:5px;}
+  .pj-card-status-label .pj-dot{flex:0 0 7px;width:7px;height:7px;margin-top:3px;background:var(--prod-color);}
+  #pjOwnerSelect{font:inherit;font-size:14px;width:100%;min-width:0;padding:10px;border:1px solid rgba(43,43,43,.16);border-radius:10px;background:#fff;color:var(--ink);min-height:42px;}
+  #pjOwnerSelect.pj-owner-influencer{background:var(--pj-influencer-soft);color:var(--pj-influencer-ink);border-color:var(--pj-influencer);}
+  .pj-owner-count-note{font-size:12px;color:var(--ink-soft);font-weight:600;}
+  body.pj-review .pj-owner-scope,body.pj-review #pjOwnerField{display:none!important;}
+  @media(max-width:720px){
+    .pj-owner-scope{gap:6px;width:100%;}
+    .pj-owner-scope .pj-filter-label{flex-basis:100%;}
+    .pj-owner-scope .pj-seg{width:100%;display:flex;flex:1 1 100%;}
+    .pj-owner-scope .pj-seg button{flex:1 1 0;min-width:0;min-height:44px;padding:7px 6px;font-size:12px;}
+    .pj-owner-count-note{font-size:11px;}
+    .pj-owner-badge{font-size:11px;}
+    #pjOwnerSelect{min-height:44px;font-size:16px;}
+  }
 </style>
 </head>
 <body>
@@ -680,6 +709,16 @@
     <div class="pj-ws-tabs" id="pjWsTabs"></div>
     <div class="pj-link-row" id="pjLinkRow"></div>
 
+    <div class="pj-owner-scope" id="pjOwnerScope" hidden>
+      <span class="pj-filter-label">Responsável pela produção</span>
+      <div class="pj-seg" role="group" aria-label="Filtrar pelo responsável pela produção">
+        <button type="button" id="pjOwnerAll" data-owner="" aria-pressed="true" class="active">Todos</button>
+        <button type="button" id="pjOwnerBueno" data-owner="bueno" aria-pressed="false">Minha produção</button>
+        <button type="button" id="pjOwnerInfluencer" data-owner="influencer" aria-pressed="false">Influencers</button>
+      </div>
+      <span id="pjOwnerCountNote" class="pj-owner-count-note" aria-live="polite"></span>
+    </div>
+
     <div class="pj-production-summary" id="pjProductionSummary" role="group" aria-label="Situações dos posts neste mês — clique para filtrar" hidden></div>
 
     <div class="pj-weekdays">
@@ -735,6 +774,13 @@
           <div class="pj-col-side">
             <div class="pj-field"><label>Data</label><input type="date" id="pjDate"></div>
             <div class="pj-field"><label>Tipo de post</label><div class="pj-chip-select" id="pjTypeSelect"></div></div>
+            <div class="pj-field" id="pjOwnerField" hidden>
+              <label for="pjOwnerSelect">Responsável pela produção</label>
+              <select id="pjOwnerSelect">
+                <option value="bueno">BUENO · Minha produção</option>
+                <option value="influencer">Influencer</option>
+              </select>
+            </div>
             <div class="pj-field"><label>Status</label><div class="pj-status-select" id="pjStatusSelect"></div></div>
             <div class="pj-field" id="pjLinkField"><label>Link (referência, drive, agendamento)</label><input type="url" id="pjLink" placeholder="https://"><a id="pjLinkAnchor" class="pj-link-anchor" href="#" target="_blank" rel="noopener noreferrer" style="display:none;"></a></div>
             <div class="pj-field" id="pjImagesField">
@@ -965,6 +1011,7 @@ let pjSelectedStatus = null;
 let pjHideApproved = PJ_REVIEW_MODE;
 let pjFilterType = '';
 let pjFilterStatus = '';
+let pjFilterOwner = '';
 let pjColorMode = 'status';
 try{ if(localStorage.getItem('pj-color-mode')==='format') pjColorMode='format'; }catch(e){}
 const pjCompactMedia=window.matchMedia ? window.matchMedia('(max-width:980px)') : {matches:false};
@@ -1091,6 +1138,34 @@ async function pjLoadData(){
   await Promise.all(pjWorkspaces.map(w => pjLoadWorkspacePosts(w.id)));
 }
 
+// productionOwner é opcional nos documentos antigos; não requer migração.
+function pjProductionOwner(p){
+  const saved=String(p?.productionOwner||'').trim().toLowerCase();
+  if(saved==='bueno'||saved==='influencer')return saved;
+  // Compatibilidade com o planejamento de Yasmim e títulos explícitos de influencer.
+  return /^\s*(?:yasmim(?:\s+coradelo)?|influencers?)\s*[•·:|–—-]/i.test(String(p?.title||''))?'influencer':'bueno';
+}
+function pjPassesOwnerFilter(p){
+  return PJ_REVIEW_MODE||!pjFilterOwner||pjProductionOwner(p)===pjFilterOwner;
+}
+function pjOwnerBadge(p){
+  if(PJ_REVIEW_MODE||pjProductionOwner(p)!=='influencer')return null;
+  const tag=document.createElement('span');tag.className='pj-owner-badge';tag.textContent='Influencer';
+  return tag;
+}
+function pjOwnerDisplay(p){
+  return pjProductionOwner(p)==='influencer'?'Influencer':'Minha produção';
+}
+function pjSetOwnerField(value){
+  const select=document.getElementById('pjOwnerSelect');
+  select.value=value==='influencer'?'influencer':'bueno';
+  select.classList.toggle('pj-owner-influencer',select.value==='influencer');
+}
+function pjSetOwnerFilter(value){
+  if(PJ_REVIEW_MODE)return;
+  pjFilterOwner=['bueno','influencer'].includes(value)?value:'';
+  pjMobileDayKey='';pjRenderCalendar();
+}
 function pjProductionStatus(p){
   const status = String(p?.status || '').trim();
   return PJ_PRODUCTION.find(s=>s.value===status || s.label===status) || PJ_PRODUCTION[0];
@@ -1113,6 +1188,7 @@ function pjVisibleReview(p){
   return rv;
 }
 function pjPassesFilter(p){
+  if(!pjPassesOwnerFilter(p))return false;
   if(pjHideApproved && pjSituation(p) === 'aprovado') return false;
   if(pjFilterType && p.type !== pjFilterType) return false;
   const situation = PJ_REVIEW_MODE ? pjSituation(p) : pjProductionStatus(p).id;
@@ -1134,6 +1210,12 @@ function pjSetupProductionUi(){
   if(PJ_REVIEW_MODE) return;
   const select=document.getElementById('pjFilterStatus');
   select.replaceChildren(new Option('Todas as situações',''),...PJ_PRODUCTION.map(s=>new Option(s.label,s.id)));
+  document.getElementById('pjOwnerScope').hidden=false;
+  [['pjOwnerAll',''],['pjOwnerBueno','bueno'],['pjOwnerInfluencer','influencer']].forEach(([id,owner])=>{
+    document.getElementById(id).addEventListener('click',()=>pjSetOwnerFilter(owner));
+  });
+  const ownerSelect=document.getElementById('pjOwnerSelect');
+  ownerSelect.addEventListener('change',()=>pjSetOwnerField(ownerSelect.value));
   const color=document.getElementById('pjColorMode');color.value=pjColorMode;color.style.display='';
   color.addEventListener('change',()=>{
     pjColorMode=color.value==='format'?'format':'status';
@@ -1146,7 +1228,11 @@ function pjRenderProductionSummary(){
   summary.hidden=PJ_REVIEW_MODE;
   if(PJ_REVIEW_MODE) return;
   const prefix=pjViewDate.getFullYear()+'-'+String(pjViewDate.getMonth()+1).padStart(2,'0')+'-';
-  const posts=pjPostsForActiveWorkspace().filter(p=>(p.date||'').startsWith(prefix));
+  const posts=pjPostsForActiveWorkspace().filter(p=>(p.date||'').startsWith(prefix)&&pjPassesOwnerFilter(p));
+  const note=document.getElementById('pjOwnerCountNote');
+  note.textContent=posts.length+(posts.length===1?' post':' posts')+' neste mês';
+  const scope=pjFilterOwner==='bueno'?'Minha produção':pjFilterOwner==='influencer'?'Influencers':'Todos os responsáveis';
+  summary.setAttribute('aria-label',scope+' — situações dos posts neste mês; clique para filtrar');
   summary.replaceChildren();
   PJ_PRODUCTION.forEach(s=>{
     const count=posts.filter(p=>pjProductionStatus(p).id===s.id).length;
@@ -1207,7 +1293,13 @@ function pjApplyViewMode(){
 function pjUpdateFilterUi(){
   document.getElementById('pjFilterType').value = pjFilterType;
   document.getElementById('pjFilterStatus').value = pjFilterStatus;
-  document.getElementById('pjFilterClear').style.display = (pjFilterType || pjFilterStatus) ? '' : 'none';
+  if(!PJ_REVIEW_MODE){
+    [['pjOwnerAll',''],['pjOwnerBueno','bueno'],['pjOwnerInfluencer','influencer']].forEach(([id,owner])=>{
+      const btn=document.getElementById(id),active=pjFilterOwner===owner;
+      btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));
+    });
+  }
+  document.getElementById('pjFilterClear').style.display = (pjFilterType || pjFilterStatus || pjFilterOwner) ? '' : 'none';
 }
 function pjRenderList(el=document.getElementById('pjList'),dayKey=''){
   el.innerHTML = '';
@@ -1216,7 +1308,7 @@ function pjRenderList(el=document.getElementById('pjList'),dayKey=''){
   const items = pjPostsForActiveWorkspace().filter(p=>(dayKey?p.date===dayKey:(p.date||'').startsWith(prefix)) && pjPassesFilter(p)).sort((a,b)=>(a.date||'').localeCompare(b.date||'') || (a.title||'').localeCompare(b.title||''));
   if(!items.length){
     const empty = document.createElement('div'); empty.className = 'pj-list-empty';
-    empty.textContent = dayKey ? ((pjFilterType||pjFilterStatus)?'Nenhum post neste dia com esses filtros.':'Nenhum post neste dia.') : ((pjFilterType || pjFilterStatus) ? 'Nenhum post neste mês com esses filtros.' : (pjHideApproved ? 'Nada pendente de aprovação neste mês. 🎉' : 'Nenhum post neste mês.'));
+    empty.textContent = dayKey ? ((pjFilterType||pjFilterStatus||pjFilterOwner)?'Nenhum post neste dia com esses filtros.':'Nenhum post neste dia.') : ((pjFilterType || pjFilterStatus || pjFilterOwner) ? 'Nenhum post neste mês com esses filtros.' : (pjHideApproved ? 'Nada pendente de aprovação neste mês. 🎉' : 'Nenhum post neste mês.'));
     el.appendChild(empty); return;
   }
   const wd = ['dom','seg','ter','qua','qui','sex','sáb'];
@@ -1226,7 +1318,10 @@ function pjRenderList(el=document.getElementById('pjList'),dayKey=''){
     const dow = wd[new Date(yy, mm-1, dd).getDay()];
     const row = document.createElement('div'); row.className = 'pj-list-item';
     const prod=pjProductionStatus(p);
-    if(!PJ_REVIEW_MODE){row.classList.add('pj-production-list');pjSetProdStyle(row,prod);}
+    if(!PJ_REVIEW_MODE){
+      row.classList.add('pj-production-list');pjSetProdStyle(row,prod);
+      if(pjProductionOwner(p)==='influencer')row.classList.add('pj-influencer-card');
+    }
     const dateEl = document.createElement('div'); dateEl.className = 'pj-list-date';
     const dn = document.createElement('b'); dn.textContent = String(dd).padStart(2,'0');
     const dw = document.createElement('span'); dw.textContent = dow;
@@ -1236,6 +1331,7 @@ function pjRenderList(el=document.getElementById('pjList'),dayKey=''){
     const dot = document.createElement('span'); dot.className = 'pj-dot'; dot.style.background = t.color;
     const tl = document.createElement('span'); tl.className = 'pj-list-type'; tl.textContent = t.label;
     head.append(dot, tl);
+    const ownerTag=pjOwnerBadge(p);if(ownerTag)head.appendChild(ownerTag);
     if(!PJ_REVIEW_MODE){
       const due=pjDueMark(p);if(due) head.appendChild(due);
     }
@@ -1254,7 +1350,7 @@ function pjRenderList(el=document.getElementById('pjList'),dayKey=''){
     }
     row.append(dateEl, body);
     row.tabIndex=0;row.setAttribute('role','group');
-    row.setAttribute('aria-label',(p.title||'Post')+' — '+t.label);
+    row.setAttribute('aria-label',(p.title||'Post')+' — '+t.label+(PJ_REVIEW_MODE?'':' — '+pjOwnerDisplay(p)));
     row.addEventListener('click', ()=>pjOpenPostFast(p.id, p.date));
     row.addEventListener('keydown', e=>{if(e.target===row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pjOpenPostFast(p.id,p.date);}});
     el.appendChild(row);
@@ -1348,7 +1444,8 @@ function pjRenderLegend(){
   const types = PJ_TYPES.map(t=>`<span><span class="pj-dot" style="background:${t.color}"></span>${t.label}</span>`).join('');
   const decs = Object.values(PJ_DECISIONS).map(d=>`<span>${d.emoji} ${d.label}</span>`).join('');
   const statuses=PJ_PRODUCTION.map(s=>`<span><span class="pj-dot" style="background:${s.color}"></span>${s.label}</span>`).join('');
-  document.getElementById('pjLegend').innerHTML = PJ_REVIEW_MODE ? types+decs : (pjColorMode==='status'?statuses:types)+'<span><span class="pj-overdue">!</span> Data passou sem confirmação de publicação</span>'+decs;
+  const owner='<span><span class="pj-owner-legend-dot"></span> Influencer (status no card)</span>';
+  document.getElementById('pjLegend').innerHTML = PJ_REVIEW_MODE ? types+decs : owner+(pjColorMode==='status'?statuses:types)+'<span><span class="pj-overdue">!</span> Data passou sem confirmação de publicação</span>'+decs;
 }
 
 function pjPickMobileDay(monthPrefix,todayKey,visiblePosts){
@@ -1398,13 +1495,14 @@ function pjRenderCalendar(){
     if(compact){
       cell.type='button';
       cell.setAttribute('aria-pressed',String(key===pjMobileDayKey));
-      cell.setAttribute('aria-label',d.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})+', '+dayPosts.length+(dayPosts.length===1?' post':' posts'));
+      const influencerCount=PJ_REVIEW_MODE?0:dayPosts.filter(p=>pjProductionOwner(p)==='influencer').length;
+      cell.setAttribute('aria-label',d.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})+', '+dayPosts.length+(dayPosts.length===1?' post':' posts')+(influencerCount?', '+influencerCount+' de influencer':''));
       const num=document.createElement('div');num.className='pj-daynum';num.textContent=d.getDate();cell.appendChild(num);
       const markers=document.createElement('div');markers.className='pj-mobile-markers';markers.setAttribute('aria-hidden','true');
       dayPosts.slice(0,4).forEach(p=>{
         const prod=pjProductionStatus(p),t=pjTypeOf(p.type);
         const dot=document.createElement('span');dot.className='pj-dot';
-        dot.style.background=!PJ_REVIEW_MODE&&pjColorMode==='status'?prod.color:t.color;
+        dot.style.background=!PJ_REVIEW_MODE&&pjProductionOwner(p)==='influencer'?'var(--pj-influencer)':(!PJ_REVIEW_MODE&&pjColorMode==='status'?prod.color:t.color);
         markers.appendChild(dot);
       });
       if(dayPosts.length>4){const more=document.createElement('span');more.className='pj-mobile-more';more.textContent='+'+(dayPosts.length-4);markers.appendChild(more);}
@@ -1428,8 +1526,11 @@ function pjRenderCalendar(){
       const t=pjTypeOf(p.type),prod=pjProductionStatus(p), colorByStatus=!PJ_REVIEW_MODE&&pjColorMode==='status';
       const chip=document.createElement('div');chip.className='pj-chip';
       chip.style.background=colorByStatus?prod.soft:t.soft;chip.style.color='var(--ink)';
-      if(!PJ_REVIEW_MODE){chip.classList.add('pj-production-chip');pjSetProdStyle(chip,prod);}
-      chip.title=t.label+': '+(p.title||'(sem título)')+(PJ_REVIEW_MODE?'':' — '+prod.label);
+      if(!PJ_REVIEW_MODE){
+        chip.classList.add('pj-production-chip');pjSetProdStyle(chip,prod);
+        if(pjProductionOwner(p)==='influencer')chip.classList.add('pj-influencer-card');
+      }
+      chip.title=t.label+': '+(p.title||'(sem título)')+(PJ_REVIEW_MODE?'':' — '+pjOwnerDisplay(p)+' — '+prod.label);
       chip.tabIndex=0;chip.setAttribute('role','group');chip.setAttribute('aria-label',chip.title);
       const top=document.createElement('div');top.className='pj-chip-top';
       const type=document.createElement('div');type.className='pj-chip-type';
@@ -1442,10 +1543,14 @@ function pjRenderCalendar(){
       if(!PJ_REVIEW_MODE){const due=pjDueMark(p);if(due)indicators.appendChild(due);}
       if(indicators.children.length)top.appendChild(indicators);
       const title=document.createElement('div');title.className='pj-chip-title';title.textContent=p.title||'(sem título)';
-      chip.append(top,title);
+      chip.appendChild(top);
+      const ownerTag=pjOwnerBadge(p);if(ownerTag)chip.appendChild(ownerTag);
+      chip.appendChild(title);
       if(!PJ_REVIEW_MODE){
         const status=document.createElement('div');status.className='pj-card-status';
-        const label=document.createElement('span');label.className='pj-card-status-label';label.textContent=prod.label;
+        const label=document.createElement('span');label.className='pj-card-status-label';
+        const statusDot=document.createElement('span');statusDot.className='pj-dot';statusDot.setAttribute('aria-hidden','true');
+        const statusText=document.createElement('span');statusText.textContent=prod.label;label.append(statusDot,statusText);
         status.append(label,pjQuickStatus(p));chip.appendChild(status);
         chip.draggable=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
         chip.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p.id);e.dataTransfer.effectAllowed='move';chip.classList.add('dragging');});
@@ -1542,6 +1647,7 @@ function pjOpenModal(id, presetDateKey, presetTitle){
     pjLoadImages(id);
     pjSelectedType = p.type || PJ_TYPES[0].id;
     pjSelectedStatus = pjProductionStatus(p).value;
+    pjSetOwnerField(pjProductionOwner(p));
     deleteBtn.style.display = PJ_REVIEW_MODE ? 'none' : 'inline-block';
     document.getElementById('pjDuplicateBtn').style.display = PJ_REVIEW_MODE ? 'none' : 'inline-block';
   } else {
@@ -1559,6 +1665,7 @@ function pjOpenModal(id, presetDateKey, presetTitle){
     pjSelectedType = PJ_TYPES[0].id;
     pjRenderReviewLog(null);
     pjSelectedStatus = 'Rascunho';
+    pjSetOwnerField(pjFilterOwner==='influencer'||pjProductionOwner({title:presetTitle})==='influencer'?'influencer':'bueno');
     deleteBtn.style.display = 'none';
     document.getElementById('pjDuplicateBtn').style.display = 'none';
   }
@@ -1566,6 +1673,8 @@ function pjOpenModal(id, presetDateKey, presetTitle){
   document.getElementById('pjUploadHint').textContent = '';
 
   const locked = PJ_REVIEW_MODE;
+  document.getElementById('pjOwnerField').hidden=locked;
+  document.getElementById('pjOwnerSelect').disabled=locked;
   pjUpdateLinkAnchor();
   ['pjTitle','pjDate','pjLink','pjImage'].forEach(fid=>{ document.getElementById(fid).disabled = locked; });
   ['pjBrief','pjCaption'].forEach(fid=>{ document.getElementById(fid).setAttribute('contenteditable', locked ? 'false' : 'true'); });
@@ -1694,6 +1803,7 @@ function pjCollectFormData(){
     date: document.getElementById('pjDate').value,
     type: pjSelectedType,
     status: pjSelectedStatus || 'Rascunho',
+    productionOwner: document.getElementById('pjOwnerSelect').value==='influencer'?'influencer':'bueno',
     briefHtml: pjSanitizeHtml(pjGetRte('pjBrief')),
     captionHtml: pjSanitizeHtml(pjGetRte('pjCaption')),
     link: document.getElementById('pjLink').value.trim(),
@@ -1703,6 +1813,7 @@ function pjCollectFormData(){
   };
 }
 async function pjHandleSave(){
+  if(PJ_REVIEW_MODE)return;
   const data = pjCollectFormData();
   if(!data.date){ pjToast('Escolha uma data.'); return; }
   if(!pjImagesLoaded){ pjToast('Aguarde as imagens carregarem.'); return; }
@@ -1835,12 +1946,13 @@ function pjUpdateLinkAnchor(){
 }
 function pjOpenPostFast(id, key){
   pjOpenModal(id, key);
-  const initialStatus=pjSelectedStatus, ws=pjActiveWorkspaceId;
+  const initialStatus=pjSelectedStatus, initialOwner=document.getElementById('pjOwnerSelect').value, ws=pjActiveWorkspaceId;
   pjRefreshPost(id).then(()=>{
     if(pjEditingId !== id || pjActiveWorkspaceId!==ws) return;
     const p = pjPostsForActiveWorkspace().find(x=>x.id===id);
     if(p){
       pjRenderReviewLog(p);
+      if(!PJ_REVIEW_MODE && document.getElementById('pjOwnerSelect').value===initialOwner)pjSetOwnerField(pjProductionOwner(p));
       // Não sobrescreve uma escolha que o editor já fez enquanto a atualização carregava.
       if(PJ_REVIEW_MODE || pjSelectedStatus===initialStatus){
         pjSelectedStatus=pjProductionStatus(p).value;
@@ -1952,8 +2064,12 @@ function pjImportValidate(raw){
       try{ parsed = new URL(link); }catch(e){ throw new Error(n+'referência deve ser um link válido.'); }
       if(!['http:','https:'].includes(parsed.protocol)) throw new Error(n+'referência deve começar com http:// ou https://.');
     }
+    const ownerInput=get('responsavel').trim().toLowerCase();
+    const ownerAlias={'bueno':'bueno','minha produção':'bueno','influencer':'influencer','influencers':'influencer','influenciador':'influencer','influenciadora':'influencer'};
+    if(ownerInput&&!Object.hasOwn(ownerAlias,ownerInput))throw new Error(n+'responsável desconhecido. Use bueno ou influencer.');
+    const productionOwner=ownerInput?ownerAlias[ownerInput]:pjProductionOwner({title});
     const card = {
-      title,date,type,status,briefHtml:pjEscapeHtml(get('briefing')),
+      title,date,type,status,productionOwner,briefHtml:pjEscapeHtml(get('briefing')),
       captionHtml:pjEscapeHtml(get('legenda')),link,
       commentHtml:pjEscapeHtml(get('comentarios')),images:[],image:''
     };
@@ -2163,7 +2279,7 @@ async function pjImportCommit(){
       targets.forEach(d=>counts.set(d.slice(0,7),(counts.get(d.slice(0,7))||0)+1));
       const month=[...counts.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0];
       if(month){const [y,m]=month.split('-').map(Number); pjViewDate=new Date(y,m-1,1);}
-      pjFilterType=''; pjFilterStatus=''; pjRenderCalendar();
+      pjFilterType=''; pjFilterStatus=''; pjFilterOwner=''; pjMobileDayKey=''; pjRenderCalendar();
     }
     pjImportPlanState=null;
     pjImportSetBusy(false);
@@ -2219,7 +2335,7 @@ window.initPlanejamento = async function(){
     document.getElementById('pjShowApprovedWrap').style.display = '';
     document.getElementById('pjShowApproved').addEventListener('change', (e)=>{ pjHideApproved = !e.target.checked; pjRenderCalendar(); });
   }
-  document.getElementById('pjFilterClear').addEventListener('click', ()=>{ pjFilterType = ''; pjFilterStatus = ''; pjMobileDayKey=''; pjRenderCalendar(); });
+  document.getElementById('pjFilterClear').addEventListener('click', ()=>{ pjFilterType = ''; pjFilterStatus = ''; pjFilterOwner = ''; pjMobileDayKey=''; pjRenderCalendar(); });
   const setMode=(m)=>{pjViewMode=m;try{localStorage.setItem(pjIsCompact()?'pj-view-mode-mobile':'pj-view-mode',m);}catch(e){}pjRenderCalendar();};
   const onSizeChange=()=>{pjViewMode=pjViewPreference();pjRenderCalendar();};
   if(pjCompactMedia.addEventListener)pjCompactMedia.addEventListener('change',onSizeChange);
