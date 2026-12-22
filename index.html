@@ -445,6 +445,161 @@
     .pj-list-head .pj-quick-status{margin-left:0;}
     .pj-chip.pj-production-chip{border-left-width:3px;}
   }
+  /* ── Calendário amplo + agenda adaptativa ─────────────────────────── */
+  #viewPlanejamento{width:100%;max-width:1800px;padding:clamp(16px,2.2vw,40px);margin-inline:auto;}
+  .pj-topbar{align-items:center;gap:12px;}
+  .pj-top-right{flex-wrap:wrap;justify-content:flex-end;}
+  .pj-filters{gap:10px;align-items:center;}
+  .pj-filters select{max-width:100%;min-height:36px;}
+  .pj-production-summary{gap:12px;margin-bottom:20px;}
+  .pj-prod-count{display:flex;flex-direction:column;gap:6px;min-height:86px;padding:12px 14px;}
+  .pj-prod-count strong{font-size:27px;margin:0;}
+  .pj-prod-count span{font-size:13px;line-height:1.3;overflow-wrap:anywhere;}
+  .pj-weekdays,.pj-grid{gap:10px;grid-template-columns:repeat(7,minmax(0,1fr));}
+  .pj-weekdays div{padding:0 8px 6px;font-size:11px;}
+  .pj-grid{grid-auto-rows:minmax(126px,auto);align-items:stretch;}
+  .pj-cell{padding:10px;gap:8px;min-width:0;min-height:126px;}
+  .pj-daynum{font-size:13px;font-weight:650;line-height:1.35;}
+  .pj-chips{gap:7px;min-width:0;overflow:visible;}
+  /* A informação principal ocupa uma linha/bloco próprio, sem reticências. */
+  .pj-chip{display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:7px;padding:9px;white-space:normal;overflow:visible;text-overflow:clip;border-radius:9px;line-height:1.35;font-size:13px;}
+  .pj-chip-top{display:flex;align-items:flex-start;gap:5px;min-width:0;justify-content:space-between;flex-wrap:wrap;}
+  .pj-chip-type{display:flex;align-items:center;gap:5px;font-size:10px;text-transform:uppercase;letter-spacing:.04em;font-weight:750;line-height:1.35;min-width:0;}
+  .pj-chip-type .pj-dot{width:7px;height:7px;}
+  .pj-chip-indicators{display:flex;align-items:center;gap:3px;flex-shrink:0;flex-wrap:wrap;font-size:11px;}
+  .pj-chip-title{font-size:13px;font-weight:650;line-height:1.35;color:var(--ink);overflow-wrap:anywhere;word-break:normal;white-space:normal;min-width:0;}
+  .pj-card-status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center;min-width:0;border-top:1px solid rgba(43,43,43,.09);padding-top:5px;}
+  .pj-card-status-label{font-size:10.5px;line-height:1.25;color:var(--prod-ink);font-weight:700;overflow-wrap:anywhere;}
+  .pj-chip .pj-quick-status{display:block;width:27px;height:27px;margin:0;border:1px solid color-mix(in srgb,var(--prod-color) 45%,transparent);border-radius:7px;}
+  .pj-chip .pj-quick-status:focus-visible,.pj-cell:focus-visible,.pj-chip:focus-visible,.pj-list-item:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+  .pj-list{gap:12px;}
+  .pj-list-item{padding:16px 18px;gap:16px;min-width:0;}
+  .pj-list-date{padding-top:3px;flex:0 0 46px;}
+  .pj-list-head{flex-wrap:wrap;gap:7px;margin-bottom:7px;}
+  .pj-list-title{font-size:16px;line-height:1.35;overflow-wrap:anywhere;margin-bottom:7px;}
+  .pj-list-text{overflow-wrap:anywhere;-webkit-line-clamp:3;}
+  .pj-list-status-row{display:flex;justify-content:flex-start;margin-top:9px;}
+  .pj-list-status-row .pj-quick-status{margin-left:0;padding:7px 28px 7px 8px;min-height:34px;max-width:100%;width:auto;font-size:12px;font-weight:650;}
+  .pj-day-agenda[hidden]{display:none!important;}
+  .pj-day-agenda{display:none;}
+  .pj-mobile-markers{display:none;}
+  body.pj-review #pjNewPostBtn,body.pj-review #pjDayNewBtn{display:none!important;}
+  #pjNewPostBtn{white-space:nowrap;min-height:38px;}
+  .pj-legend-line{line-height:1.45;gap:8px 16px;}
+  .pj-legend-line>span{font-size:11px;letter-spacing:.025em;min-width:0;overflow-wrap:anywhere;}
+  @media(min-width:981px) and (max-width:1280px){
+    .pj-grid,.pj-weekdays{gap:7px;}
+    .pj-cell{padding:7px;}
+    .pj-chip{padding:7px;}
+    .pj-chip-title{font-size:12.5px;}
+    .pj-prod-count{padding:10px;}
+  }
+  /* Em telas estreitas, o mês é um seletor de datas; o conteúdo aparece abaixo. */
+  @media(max-width:980px){
+    #viewPlanejamento{max-width:100%;padding:16px;}
+    .pj-topbar{gap:12px;}
+    .pj-top-right{justify-content:flex-start;}
+    .pj-month-nav{gap:8px;}
+    .pj-month-nav h2{font-size:clamp(17px,3.4vw,24px);white-space:nowrap;}
+    .pj-nav-btn,.pj-icon-btn{width:40px;height:40px;flex-shrink:0;}
+    .pj-today-btn,.pj-seg button{min-height:40px;}
+    .pj-filters select{min-height:44px;font-size:14px;flex:1 1 185px;min-width:0;}
+    .pj-filter-label{flex:0 0 100%;}
+    .pj-grid,.pj-weekdays{gap:6px;}
+    .pj-weekdays div{text-align:center;padding:0 1px 5px;font-size:10px;}
+    .pj-grid{grid-auto-rows:minmax(65px,auto);}
+    .pj-cell{min-height:65px;padding:8px 4px 6px;gap:5px;align-items:center;justify-content:flex-start;text-align:center;font:inherit;color:var(--ink);width:100%;cursor:pointer;-webkit-backdrop-filter:none;backdrop-filter:none;}
+    .pj-cell .pj-add-hint,.pj-cell .pj-chips{display:none;}
+    .pj-cell.today{border:1.5px solid var(--yellow-deep);}
+    .pj-cell.selected{background:#fff;border:2px solid var(--ink);box-shadow:0 2px 7px rgba(43,43,43,.1);}
+    .pj-daynum{font-size:13px;line-height:1.2;}
+    .pj-cell.out .pj-daynum{opacity:.55;}
+    .pj-mobile-markers{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;min-width:0;width:100%;padding:0 1px;}
+    .pj-mobile-markers .pj-dot{width:7px;height:7px;flex:0 0 7px;}
+    .pj-mobile-more{font-size:9px;line-height:1;color:var(--ink-soft);font-weight:700;}
+    .pj-day-agenda{display:block;margin-top:14px;scroll-margin-top:120px;}
+    .pj-day-agenda-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:10px;}
+    .pj-day-agenda-head h3{font-size:17px;line-height:1.4;margin:0;font-weight:750;}
+    .pj-day-agenda-head .pj-btn-primary{font-size:12px;padding:8px 12px;min-height:40px;}
+    .pj-day-agenda .pj-list-empty{padding:20px 12px;text-align:left;background:rgba(255,255,255,.5);border-radius:12px;}
+    .pj-day-agenda .pj-list{display:flex;}
+    .pj-production-summary{gap:9px;grid-template-columns:repeat(5,minmax(0,1fr));}
+    .pj-prod-count{min-height:75px;padding:10px;gap:4px;}
+    .pj-prod-count strong{font-size:23px;}
+    .pj-prod-count span{font-size:12px;}
+    .pj-list-status-row .pj-quick-status{font-size:14px;min-height:44px;}
+    .pj-list-title{font-size:16px;}
+    .pj-list-text{-webkit-line-clamp:2;font-size:13px;}
+  }
+  @media(max-width:720px){
+    .topbar{height:58px;padding:0 12px;grid-template-columns:1fr auto 1fr;}
+    .topbar-brand img{height:37px;max-width:100%;}
+    .nav-bar{top:58px;justify-content:flex-start;padding:0 8px;scrollbar-width:none;}
+    .nav-btn{font-size:12px;padding:12px;}
+    .pj-topbar{align-items:stretch;}
+    .pj-month-nav{width:100%;justify-content:space-between;gap:5px;}
+    .pj-month-nav h2{font-size:clamp(16px,4.6vw,21px);flex:1;min-width:0;text-align:center;}
+    .pj-top-right{width:100%;gap:7px;justify-content:space-between;}
+    .pj-seg{flex:1 1 auto;min-width:0;}
+    .pj-seg button{flex:1 1 auto;font-size:12px;padding:7px 9px;white-space:nowrap;}
+    .pj-today-btn{padding:6px 10px;}
+    #pjNewPostBtn{flex:0 0 100%;min-height:44px;}
+    .pj-filters{gap:8px;}
+    .pj-filters select{flex:1 1 135px;max-width:100%;min-width:0;border-radius:10px;padding:9px 7px;font-size:16px;}
+    .pj-show-approved{margin-left:0;}
+    .pj-production-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:14px;}
+    .pj-prod-count{flex-direction:row;align-items:center;gap:9px;min-height:58px;padding:9px;}
+    .pj-prod-count strong{font-size:22px;flex-shrink:0;}
+    .pj-prod-count span{font-size:11.5px;line-height:1.25;}
+    .pj-prod-count:last-child{grid-column:1/-1;}
+    .pj-ws-tabs{gap:6px;margin-bottom:10px;}
+    .pj-ws-tab{font-size:13px;padding:8px 10px;min-height:40px;max-width:100%;overflow-wrap:anywhere;}
+    .pj-ws-tab .pj-ws-edit{opacity:.7;}
+    .pj-link-row{gap:6px;line-height:1.4;overflow-wrap:anywhere;}
+    .pj-link-row button{min-height:36px;font-size:11px;}
+    .pj-weekdays,.pj-grid{gap:4px;}
+    .pj-grid{grid-auto-rows:minmax(52px,auto);}
+    .pj-cell{min-height:52px;padding:7px 3px 4px;gap:5px;border-radius:9px;}
+    .pj-daynum{font-size:12px;}
+    .pj-mobile-markers{gap:2px;}
+    .pj-mobile-markers .pj-dot{width:6px;height:6px;flex-basis:6px;}
+    .pj-list-item{padding:12px 11px;gap:10px;border-radius:12px;}
+    .pj-list-date{flex-basis:35px;min-width:35px;}
+    .pj-list-date b{font-size:21px;}
+    .pj-list-date span{font-size:10px;}
+    .pj-list-head{margin-bottom:5px;gap:5px;}
+    .pj-list-title{font-size:15px;}
+    .pj-list-status-row .pj-quick-status{width:100%;font-size:16px;min-height:44px;padding:8px;}
+    .pj-legend-line{gap:7px 12px;}
+    .pj-panel{height:100dvh;max-height:100dvh;}
+    .pj-panel-inner{min-width:0;}
+    .pj-panel-two-col>*{min-width:0;}
+    .pj-panel-footer{flex-wrap:wrap;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));}
+    .pj-panel-footer button{min-height:44px;}
+    #pjEditorFooter .pj-btn-save{flex-basis:100%;order:-1;}
+    #pjEditorFooter .pj-btn-delete{flex:1 1 100px;}
+    #pjReviewFooter button{flex:1 1 100px;}
+    .pj-review-banner{border-radius:12px;overflow-wrap:anywhere;}
+    .pj-close-btn{min-width:44px;min-height:44px;}
+    .pj-rte-editable{overflow-wrap:anywhere;}
+    .pj-rte-editable table{max-width:100%;display:block;overflow:auto;}
+    .pj-dialog-overlay{padding:12px;}
+    .pj-dialog-box{max-height:90dvh;overflow-y:auto;}
+    .pj-dialog-input,.pj-import-box select,.pj-import-box input[type=file]{font-size:16px;}
+    .pj-toast{max-width:calc(100vw - 24px);width:max-content;text-align:center;}
+  }
+  @media(max-width:360px){
+    #viewPlanejamento{padding:12px;}
+    .pj-month-nav h2{font-size:16px;}
+    .pj-month-nav{gap:4px;}
+    .pj-nav-btn,.pj-icon-btn{width:34px;height:38px;}
+    .pj-prod-count{padding:8px;gap:6px;}
+    .pj-prod-count span{font-size:11px;}
+    .pj-filters select{flex-basis:100%;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .pj-cell,.pj-list-item,.pj-chip{transition:none;}
+  }
 </style>
 </head>
 <body>
@@ -495,9 +650,10 @@
       <div class="pj-top-right">
         <div class="pj-seg" role="group" aria-label="Modo de visualização">
           <button type="button" id="pjViewCalBtn" class="active">Calendário</button>
-          <button type="button" id="pjViewListBtn">Lista</button>
+          <button type="button" id="pjViewListBtn">Agenda</button>
         </div>
-        <button class="pj-today-btn" id="pjTodayBtn">hoje</button>
+        <button class="pj-today-btn" id="pjTodayBtn">Hoje</button>
+        <button type="button" class="pj-btn-primary" id="pjNewPostBtn">+ Novo post</button>
       </div>
     </div>
 
@@ -530,13 +686,16 @@
       <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
     </div>
     <div class="pj-grid" id="pjGrid"></div>
+    <section id="pjDayAgenda" class="pj-day-agenda" hidden aria-labelledby="pjDayLabel">
+      <div class="pj-day-agenda-head">
+        <h3 id="pjDayLabel"></h3>
+        <button type="button" class="pj-btn-primary" id="pjDayNewBtn">+ Post neste dia</button>
+      </div>
+      <div class="pj-list" id="pjDayPosts"></div>
+    </section>
     <div class="pj-list" id="pjList" style="display:none;"></div>
 
     <div class="pj-legend pj-legend-line" id="pjLegend"></div>
-
-    <div style="margin-top:18px;">
-      <button class="pj-btn-primary" id="pjNewPostBtn">+ Novo post</button>
-    </div>
   </div>
 
   <div class="pj-overlay" id="pjOverlay">
@@ -808,8 +967,18 @@ let pjFilterType = '';
 let pjFilterStatus = '';
 let pjColorMode = 'status';
 try{ if(localStorage.getItem('pj-color-mode')==='format') pjColorMode='format'; }catch(e){}
-let pjViewMode = 'cal';
-try{ const v = localStorage.getItem('pj-view-mode'); if(v === 'list' || v === 'cal') pjViewMode = v; else if(window.matchMedia && window.matchMedia('(max-width:720px)').matches) pjViewMode = 'list'; }catch(e){}
+const pjCompactMedia=window.matchMedia ? window.matchMedia('(max-width:980px)') : {matches:false};
+function pjIsCompact(){return !!pjCompactMedia.matches;}
+function pjViewPreference(){
+  const compact=pjIsCompact();
+  try{
+    const v=localStorage.getItem(compact?'pj-view-mode-mobile':'pj-view-mode');
+    if(v==='list'||v==='cal')return v;
+  }catch(e){}
+  return compact?'list':'cal';
+}
+let pjViewMode=pjViewPreference();
+let pjMobileDayKey='';
 let pjImages = [];
 let pjLbIndex = 0;
 const PJ_MAX_IMAGES = 30;
@@ -989,7 +1158,7 @@ function pjRenderProductionSummary(){
     const number=document.createElement('strong');number.textContent=count;
     const label=document.createElement('span');label.textContent=s.label;
     btn.append(number,label);
-    btn.addEventListener('click',()=>{pjFilterStatus=pjFilterStatus===s.id?'':s.id;pjRenderCalendar();});
+    btn.addEventListener('click',()=>{pjFilterStatus=pjFilterStatus===s.id?'':s.id;pjMobileDayKey='';pjRenderCalendar();});
     summary.appendChild(btn);
   });
 }
@@ -1028,23 +1197,26 @@ function pjApplyViewMode(){
   document.getElementById('pjGrid').style.display = list ? 'none' : '';
   document.querySelector('.pj-weekdays').style.display = list ? 'none' : '';
   document.getElementById('pjList').style.display = list ? 'flex' : 'none';
-  document.getElementById('pjViewCalBtn').classList.toggle('active', !list);
-  document.getElementById('pjViewListBtn').classList.toggle('active', list);
+  document.getElementById('pjDayAgenda').hidden=list||!pjIsCompact();
+  const calBtn=document.getElementById('pjViewCalBtn'), listBtn=document.getElementById('pjViewListBtn');
+  calBtn.classList.toggle('active', !list);
+  listBtn.classList.toggle('active', list);
+  calBtn.setAttribute('aria-pressed',String(!list));
+  listBtn.setAttribute('aria-pressed',String(list));
 }
 function pjUpdateFilterUi(){
   document.getElementById('pjFilterType').value = pjFilterType;
   document.getElementById('pjFilterStatus').value = pjFilterStatus;
   document.getElementById('pjFilterClear').style.display = (pjFilterType || pjFilterStatus) ? '' : 'none';
 }
-function pjRenderList(){
-  const el = document.getElementById('pjList');
+function pjRenderList(el=document.getElementById('pjList'),dayKey=''){
   el.innerHTML = '';
   const y = pjViewDate.getFullYear(), m = pjViewDate.getMonth();
   const prefix = y + '-' + String(m+1).padStart(2,'0') + '-';
-  const items = pjPostsForActiveWorkspace().filter(p=>(p.date||'').startsWith(prefix) && pjPassesFilter(p)).sort((a,b)=>(a.date||'').localeCompare(b.date||'') || (a.title||'').localeCompare(b.title||''));
+  const items = pjPostsForActiveWorkspace().filter(p=>(dayKey?p.date===dayKey:(p.date||'').startsWith(prefix)) && pjPassesFilter(p)).sort((a,b)=>(a.date||'').localeCompare(b.date||'') || (a.title||'').localeCompare(b.title||''));
   if(!items.length){
     const empty = document.createElement('div'); empty.className = 'pj-list-empty';
-    empty.textContent = (pjFilterType || pjFilterStatus) ? 'Nenhum post neste mês com esses filtros.' : (pjHideApproved ? 'Nada pendente de aprovação neste mês. 🎉' : 'Nenhum post neste mês.');
+    empty.textContent = dayKey ? ((pjFilterType||pjFilterStatus)?'Nenhum post neste dia com esses filtros.':'Nenhum post neste dia.') : ((pjFilterType || pjFilterStatus) ? 'Nenhum post neste mês com esses filtros.' : (pjHideApproved ? 'Nada pendente de aprovação neste mês. 🎉' : 'Nenhum post neste mês.'));
     el.appendChild(empty); return;
   }
   const wd = ['dom','seg','ter','qua','qui','sex','sáb'];
@@ -1070,15 +1242,21 @@ function pjRenderList(){
     const rv = pjVisibleReview(p); const info = rv ? PJ_DECISIONS[rv.decision] : null;
     if(info){ const em = document.createElement('span'); em.textContent = info.emoji; em.title = info.label + ' por ' + rv.by; head.appendChild(em); }
     if(!pjRteEmpty(p.commentHtml) || p.comment){ const cm = document.createElement('span'); cm.textContent = '💬'; cm.title = 'Tem comentário'; head.appendChild(cm); }
-    if(!PJ_REVIEW_MODE) head.appendChild(pjQuickStatus(p));
     const title = document.createElement('div'); title.className = 'pj-list-title'; title.textContent = p.title || '(sem título)';
     body.append(head, title);
     const cap = pjHtmlToText(p.captionHtml || p.caption);
     const brief = pjHtmlToText(p.briefHtml);
     if(cap){ const c = document.createElement('div'); c.className = 'pj-list-text'; c.textContent = cap; body.appendChild(c); }
     else if(brief){ const c = document.createElement('div'); c.className = 'pj-list-text muted'; c.textContent = brief; body.appendChild(c); }
+    if(!PJ_REVIEW_MODE){
+      const statusRow=document.createElement('div');statusRow.className='pj-list-status-row';
+      statusRow.appendChild(pjQuickStatus(p));body.appendChild(statusRow);
+    }
     row.append(dateEl, body);
+    row.tabIndex=0;row.setAttribute('role','group');
+    row.setAttribute('aria-label',(p.title||'Post')+' — '+t.label);
     row.addEventListener('click', ()=>pjOpenPostFast(p.id, p.date));
+    row.addEventListener('keydown', e=>{if(e.target===row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pjOpenPostFast(p.id,p.date);}});
     el.appendChild(row);
   });
 }
@@ -1096,7 +1274,7 @@ function pjRenderWorkspaceTabs(){
     btn.innerHTML = w.name + '<span class="pj-ws-edit" title="Renomear ou remover">✎</span>';
     btn.addEventListener('click', async (e)=>{
       if(e.target.classList.contains('pj-ws-edit')){ pjEditWorkspace(w.id); return; }
-      pjActiveWorkspaceId = w.id;
+      pjActiveWorkspaceId = w.id;pjMobileDayKey='';
       if(!pjPostsByWorkspace[w.id]) await pjLoadWorkspacePosts(w.id);
       pjRenderWorkspaceTabs(); pjRenderLinkRow(); pjRenderCalendar();
     });
@@ -1173,66 +1351,113 @@ function pjRenderLegend(){
   document.getElementById('pjLegend').innerHTML = PJ_REVIEW_MODE ? types+decs : (pjColorMode==='status'?statuses:types)+'<span><span class="pj-overdue">!</span> Data passou sem confirmação de publicação</span>'+decs;
 }
 
+function pjPickMobileDay(monthPrefix,todayKey,visiblePosts){
+  if(pjMobileDayKey.startsWith(monthPrefix)) return pjMobileDayKey;
+  const days=[...new Set(visiblePosts.filter(p=>(p.date||'').startsWith(monthPrefix)).map(p=>p.date))].sort();
+  if(todayKey.startsWith(monthPrefix))return days.find(d=>d>=todayKey)||days[0]||todayKey;
+  return days[0]||monthPrefix+'01';
+}
+function pjRenderMobileDay(){
+  if(!pjIsCompact() || pjViewMode!=='cal') return;
+  const [yy,mm,dd]=pjMobileDayKey.split('-').map(Number);
+  const date=new Date(yy,mm-1,dd);
+  const label=date.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('pjDayLabel').textContent=label.charAt(0).toUpperCase()+label.slice(1);
+  pjRenderList(document.getElementById('pjDayPosts'),pjMobileDayKey);
+}
+function pjSelectMobileDay(key,scroll=true){
+  const [yy,mm,dd]=key.split('-').map(Number);
+  if(pjViewDate.getFullYear()!==yy||pjViewDate.getMonth()!==mm-1)pjViewDate=new Date(yy,mm-1,dd);
+  pjMobileDayKey=key;
+  pjRenderCalendar();
+  if(scroll)document.getElementById('pjDayAgenda').scrollIntoView({block:'start',behavior:window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
 function pjRenderCalendar(){
-  const y = pjViewDate.getFullYear(), m = pjViewDate.getMonth();
-  document.getElementById('pjMonthLabel').textContent = PJ_MONTHS[m] + ' ' + y;
-  const first = new Date(y, m, 1);
-  const startOffset = first.getDay();
-  const gridStart = new Date(y, m, 1 - startOffset);
-  const today = new Date(); const todayKey = pjToKey(today);
-  const grid = document.getElementById('pjGrid');
-  grid.innerHTML = '';
-  for(let i=0;i<42;i++){
-    const d = new Date(gridStart); d.setDate(gridStart.getDate()+i);
-    const key = pjToKey(d);
-    const isOut = d.getMonth() !== m;
-    const isToday = key === todayKey;
-    const cell = document.createElement('div');
-    cell.className = 'pj-cell' + (isOut?' out':'') + (isToday?' today':'');
-    cell.innerHTML = `<span class="pj-add-hint">+</span><div class="pj-daynum">${d.getDate()}</div><div class="pj-chips"></div>`;
-    cell.addEventListener('click', (e)=>{
-      if(e.target.closest('.pj-chip')) return;
-      const here = pjPostsForActiveWorkspace().filter(p=>p.date===key && pjPassesFilter(p));
-      if(here.length && (PJ_REVIEW_MODE || window.matchMedia('(max-width:720px)').matches)){ pjOpenPostFast(here[0].id, key); return; }
-      if(PJ_REVIEW_MODE) return;
-      pjOpenModal(null, key);
+  const y=pjViewDate.getFullYear(), m=pjViewDate.getMonth();
+  document.getElementById('pjMonthLabel').textContent=PJ_MONTHS[m]+' '+y;
+  const startOffset=new Date(y,m,1).getDay();
+  const gridStart=new Date(y,m,1-startOffset);
+  const todayKey=pjToKey(new Date()), monthPrefix=y+'-'+pjPad(m+1)+'-';
+  const compact=pjIsCompact();
+  const visiblePosts=pjPostsForActiveWorkspace().filter(pjPassesFilter);
+  const byDate=new Map();
+  visiblePosts.forEach(p=>{if(!byDate.has(p.date))byDate.set(p.date,[]);byDate.get(p.date).push(p);});
+  if(compact)pjMobileDayKey=pjPickMobileDay(monthPrefix,todayKey,visiblePosts);
+  const grid=document.getElementById('pjGrid');
+  grid.innerHTML='';
+  // Mostra somente as semanas necessárias, sem uma linha vazia artificial.
+  const cells=Math.ceil((startOffset+new Date(y,m+1,0).getDate())/7)*7;
+  for(let i=0;i<cells;i++){
+    const d=new Date(gridStart);d.setDate(gridStart.getDate()+i);
+    const key=pjToKey(d), isOut=d.getMonth()!==m, isToday=key===todayKey;
+    const dayPosts=byDate.get(key)||[];
+    const cell=document.createElement(compact?'button':'div');
+    cell.className='pj-cell'+(isOut?' out':'')+(isToday?' today':'')+(compact&&key===pjMobileDayKey?' selected':'');
+    cell.dataset.date=key;
+    if(isToday)cell.setAttribute('aria-current','date');
+    if(compact){
+      cell.type='button';
+      cell.setAttribute('aria-pressed',String(key===pjMobileDayKey));
+      cell.setAttribute('aria-label',d.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})+', '+dayPosts.length+(dayPosts.length===1?' post':' posts'));
+      const num=document.createElement('div');num.className='pj-daynum';num.textContent=d.getDate();cell.appendChild(num);
+      const markers=document.createElement('div');markers.className='pj-mobile-markers';markers.setAttribute('aria-hidden','true');
+      dayPosts.slice(0,4).forEach(p=>{
+        const prod=pjProductionStatus(p),t=pjTypeOf(p.type);
+        const dot=document.createElement('span');dot.className='pj-dot';
+        dot.style.background=!PJ_REVIEW_MODE&&pjColorMode==='status'?prod.color:t.color;
+        markers.appendChild(dot);
+      });
+      if(dayPosts.length>4){const more=document.createElement('span');more.className='pj-mobile-more';more.textContent='+'+(dayPosts.length-4);markers.appendChild(more);}
+      cell.appendChild(markers);
+      cell.addEventListener('click',()=>pjSelectMobileDay(key));
+      grid.appendChild(cell);continue;
+    }
+    cell.innerHTML=`<span class="pj-add-hint">+</span><div class="pj-daynum">${d.getDate()}</div><div class="pj-chips"></div>`;
+    cell.addEventListener('click',e=>{
+      if(e.target.closest('.pj-chip'))return;
+      if(PJ_REVIEW_MODE){if(dayPosts.length)pjOpenPostFast(dayPosts[0].id,key);return;}
+      pjOpenModal(null,key);
     });
     if(!PJ_REVIEW_MODE){
-      cell.addEventListener('dragover', (e)=>{ e.preventDefault(); e.dataTransfer.dropEffect = 'move'; cell.classList.add('drag-over'); });
-      cell.addEventListener('dragleave', (e)=>{ if(!cell.contains(e.relatedTarget)) cell.classList.remove('drag-over'); });
-      cell.addEventListener('drop', (e)=>{ e.preventDefault(); cell.classList.remove('drag-over'); pjMovePost(e.dataTransfer.getData('text/plain'), key); });
+      cell.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';cell.classList.add('drag-over');});
+      cell.addEventListener('dragleave',e=>{if(!cell.contains(e.relatedTarget))cell.classList.remove('drag-over');});
+      cell.addEventListener('drop',e=>{e.preventDefault();cell.classList.remove('drag-over');pjMovePost(e.dataTransfer.getData('text/plain'),key);});
     }
-    const dayPosts = pjPostsForActiveWorkspace().filter(p=>p.date===key && pjPassesFilter(p));
-    const chipsEl = cell.querySelector('.pj-chips');
-    dayPosts.slice(0,3).forEach(p=>{
-      const t = pjTypeOf(p.type);
-      const chip = document.createElement('div');
-      chip.className = 'pj-chip';
-      const prod=pjProductionStatus(p), colorByStatus=!PJ_REVIEW_MODE&&pjColorMode==='status';
-      chip.style.background = colorByStatus ? prod.soft : t.soft; chip.style.color = 'var(--ink)';
+    const chipsEl=cell.querySelector('.pj-chips');
+    dayPosts.forEach(p=>{
+      const t=pjTypeOf(p.type),prod=pjProductionStatus(p), colorByStatus=!PJ_REVIEW_MODE&&pjColorMode==='status';
+      const chip=document.createElement('div');chip.className='pj-chip';
+      chip.style.background=colorByStatus?prod.soft:t.soft;chip.style.color='var(--ink)';
       if(!PJ_REVIEW_MODE){chip.classList.add('pj-production-chip');pjSetProdStyle(chip,prod);}
-      const rv = pjVisibleReview(p); const rvInfo = rv ? PJ_DECISIONS[rv.decision] : null;
-      const revMark = rvInfo ? `<span title="${rvInfo.label} por ${pjEscapeAttr(rv.by)}">${rvInfo.emoji}</span>` : '';
-      chip.title = (t.label + ': ' + (p.title || '(sem título)')) + (PJ_REVIEW_MODE?'':' — '+prod.label);
-      chip.innerHTML = `${revMark}<span class="pj-dot" style="background:${colorByStatus?prod.color:t.color}"></span><span class="pj-chip-text"><b>${t.label}:</b> ${pjEscapeAttr(p.title || '(sem título)')}</span>${!pjRteEmpty(p.commentHtml) || p.comment ? '<span title="Tem comentário">💬</span>' : ''}`;
+      chip.title=t.label+': '+(p.title||'(sem título)')+(PJ_REVIEW_MODE?'':' — '+prod.label);
+      chip.tabIndex=0;chip.setAttribute('role','group');chip.setAttribute('aria-label',chip.title);
+      const top=document.createElement('div');top.className='pj-chip-top';
+      const type=document.createElement('div');type.className='pj-chip-type';
+      const dot=document.createElement('span');dot.className='pj-dot';dot.style.background=colorByStatus?prod.color:t.color;
+      const typeLabel=document.createElement('span');typeLabel.textContent=t.label;type.append(dot,typeLabel);top.appendChild(type);
+      const indicators=document.createElement('div');indicators.className='pj-chip-indicators';
+      const rv=pjVisibleReview(p),rvInfo=rv?PJ_DECISIONS[rv.decision]:null;
+      if(rvInfo){const mark=document.createElement('span');mark.title=rvInfo.label+' por '+rv.by;mark.textContent=rvInfo.emoji;indicators.appendChild(mark);}
+      if(!pjRteEmpty(p.commentHtml)||p.comment){const mark=document.createElement('span');mark.title='Tem comentário';mark.textContent='💬';indicators.appendChild(mark);}
+      if(!PJ_REVIEW_MODE){const due=pjDueMark(p);if(due)indicators.appendChild(due);}
+      if(indicators.children.length)top.appendChild(indicators);
+      const title=document.createElement('div');title.className='pj-chip-title';title.textContent=p.title||'(sem título)';
+      chip.append(top,title);
       if(!PJ_REVIEW_MODE){
-        const due=pjDueMark(p);if(due)chip.appendChild(due);
-        chip.appendChild(pjQuickStatus(p));
-        chip.draggable = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-        chip.addEventListener('dragstart', (e)=>{ e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move'; chip.classList.add('dragging'); });
-        chip.addEventListener('dragend', ()=>{ chip.classList.remove('dragging'); document.querySelectorAll('.pj-cell.drag-over').forEach(c=>c.classList.remove('drag-over')); });
+        const status=document.createElement('div');status.className='pj-card-status';
+        const label=document.createElement('span');label.className='pj-card-status-label';label.textContent=prod.label;
+        status.append(label,pjQuickStatus(p));chip.appendChild(status);
+        chip.draggable=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+        chip.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p.id);e.dataTransfer.effectAllowed='move';chip.classList.add('dragging');});
+        chip.addEventListener('dragend',()=>{chip.classList.remove('dragging');document.querySelectorAll('.pj-cell.drag-over').forEach(c=>c.classList.remove('drag-over'));});
       }
-      chip.addEventListener('click', (e)=>{ e.stopPropagation(); pjOpenPostFast(p.id, key); });
+      chip.addEventListener('click',e=>{e.stopPropagation();pjOpenPostFast(p.id,key);});
+      chip.addEventListener('keydown',e=>{if(e.target===chip&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();pjOpenPostFast(p.id,key);}});
       chipsEl.appendChild(chip);
     });
-    if(dayPosts.length > 3){
-      const more = document.createElement('div');
-      more.className = 'pj-chip-more'; more.textContent = `+${dayPosts.length-3}`;
-      chipsEl.appendChild(more);
-    }
     grid.appendChild(cell);
   }
-  pjApplyViewMode(); pjUpdateFilterUi(); pjRenderList(); pjRenderProductionSummary(); pjRenderLegend();
+  pjApplyViewMode();pjUpdateFilterUi();pjRenderList();pjRenderMobileDay();pjRenderProductionSummary();pjRenderLegend();
 }
 
 async function pjMovePost(id, newKey){
@@ -1988,18 +2213,22 @@ window.initPlanejamento = async function(){
 
   document.getElementById('pjPrevBtn').addEventListener('click', ()=>{ pjViewDate = new Date(pjViewDate.getFullYear(), pjViewDate.getMonth()-1, 1); pjRenderCalendar(); });
   document.getElementById('pjNextBtn').addEventListener('click', ()=>{ pjViewDate = new Date(pjViewDate.getFullYear(), pjViewDate.getMonth()+1, 1); pjRenderCalendar(); });
-  document.getElementById('pjFilterType').addEventListener('change', (e)=>{ pjFilterType = e.target.value; pjRenderCalendar(); });
-  document.getElementById('pjFilterStatus').addEventListener('change', (e)=>{ pjFilterStatus = e.target.value; pjRenderCalendar(); });
+  document.getElementById('pjFilterType').addEventListener('change', (e)=>{ pjFilterType = e.target.value; pjMobileDayKey=''; pjRenderCalendar(); });
+  document.getElementById('pjFilterStatus').addEventListener('change', (e)=>{ pjFilterStatus = e.target.value; pjMobileDayKey=''; pjRenderCalendar(); });
   if(PJ_REVIEW_MODE){
     document.getElementById('pjShowApprovedWrap').style.display = '';
     document.getElementById('pjShowApproved').addEventListener('change', (e)=>{ pjHideApproved = !e.target.checked; pjRenderCalendar(); });
   }
-  document.getElementById('pjFilterClear').addEventListener('click', ()=>{ pjFilterType = ''; pjFilterStatus = ''; pjRenderCalendar(); });
-  const setMode = (m)=>{ pjViewMode = m; try{ localStorage.setItem('pj-view-mode', m); }catch(e){} pjRenderCalendar(); };
+  document.getElementById('pjFilterClear').addEventListener('click', ()=>{ pjFilterType = ''; pjFilterStatus = ''; pjMobileDayKey=''; pjRenderCalendar(); });
+  const setMode=(m)=>{pjViewMode=m;try{localStorage.setItem(pjIsCompact()?'pj-view-mode-mobile':'pj-view-mode',m);}catch(e){}pjRenderCalendar();};
+  const onSizeChange=()=>{pjViewMode=pjViewPreference();pjRenderCalendar();};
+  if(pjCompactMedia.addEventListener)pjCompactMedia.addEventListener('change',onSizeChange);
+  else if(pjCompactMedia.addListener)pjCompactMedia.addListener(onSizeChange);
   document.getElementById('pjViewCalBtn').addEventListener('click', ()=>setMode('cal'));
   document.getElementById('pjViewListBtn').addEventListener('click', ()=>setMode('list'));
-  document.getElementById('pjTodayBtn').addEventListener('click', ()=>{ pjViewDate = new Date(); pjRenderCalendar(); });
-  document.getElementById('pjNewPostBtn').addEventListener('click', ()=>pjOpenModal(null, pjToKey(pjViewDate)));
+  document.getElementById('pjTodayBtn').addEventListener('click', ()=>{pjViewDate=new Date();pjMobileDayKey=pjToKey(pjViewDate);pjRenderCalendar();});
+  document.getElementById('pjNewPostBtn').addEventListener('click',()=>{if(!PJ_REVIEW_MODE)pjOpenModal(null,pjIsCompact()&&pjViewMode==='cal'?pjMobileDayKey:pjToKey(pjViewDate));});
+  document.getElementById('pjDayNewBtn').addEventListener('click',()=>{if(!PJ_REVIEW_MODE)pjOpenModal(null,pjMobileDayKey||pjToKey(pjViewDate));});
   document.getElementById('pjCloseBtn').addEventListener('click', pjCloseModal);
   document.getElementById('pjOverlay').addEventListener('click', (e)=>{ if(e.target.id==='pjOverlay') pjCloseModal(); });
   document.getElementById('pjSaveBtn').addEventListener('click', pjHandleSave);
